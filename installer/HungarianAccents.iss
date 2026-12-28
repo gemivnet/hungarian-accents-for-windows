@@ -9,10 +9,11 @@
 #define AppPublisher  "gemivnet"
 #define AppExeName    "AutoHotkey64.exe"
 #define AppScript     "src\main.ahk"
+#define AppGuid       "7195D9C4-60C3-4C94-BD47-AA468BDE7582"
 #define AppURL        "https://github.com/gemivnet/hungarian-accents-for-windows"
 
 [Setup]
-AppId={{7195D9C4-60C3-4C94-BD47-AA468BDE7582}
+AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -63,7 +64,28 @@ Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters: "
 
 [Registry]
 ; Autostart entry. Mirrors the in-app tray toggle so both write the same key.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExeName}"" ""{app}\{#AppScript}"""; Flags: uninsdeletevalue; Tasks: startupicon
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExeName}"" ""{app}\{#AppScript}"""; Flags: uninsdeletevalue; Tasks: startupicon; Check: not IsSilentUpdate
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Parameters: """{app}\{#AppScript}"""; WorkingDir: "{app}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent
+; The updater exits the app before Setup starts, so Restart Manager has nothing to restart: start it again here.
+Filename: "{app}\{#AppExeName}"; Parameters: """{app}\{#AppScript}"""; WorkingDir: "{app}"; Flags: nowait runasoriginaluser skipifnotsilent; Check: IsSilentUpdate
+
+[Code]
+var
+  SilentUpdate: Boolean;
+
+function InitializeSetup(): Boolean;
+begin
+  // Read before anything is installed: Setup writes this key itself later on.
+  SilentUpdate := WizardSilent() and RegKeyExists(HKA,
+    'Software\Microsoft\Windows\CurrentVersion\Uninstall\{' + '{#AppGuid}' + '}_is1');
+  Result := True;
+end;
+
+// True for the in-app updater's run over an existing install. Setup remembers the tasks of the first
+// install, so without this every update turned "Start with Windows" back on after it was turned off.
+function IsSilentUpdate(): Boolean;
+begin
+  Result := SilentUpdate;
+end;

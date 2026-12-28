@@ -16,12 +16,7 @@ global accentMaps := Map(
 global accentEnabled := Map("acute", true, "umlaut", true, "doubleacute", true)
 
 HandleAccent(accentType) {
-    global accentMaps, accentEnabled
-    if !accentEnabled[accentType] {
-        ; Group disabled — send the original modifier+key combo would be lost;
-        ; nothing to do here, the hotkey simply consumed the press.
-        return
-    }
+    global accentMaps
     ih := InputHook("L1 B")
     ih.KeyOpt("{Backspace}", "E")
     ih.KeyOpt("{Escape}", "E")
@@ -33,5 +28,5 @@ HandleAccent(accentType) {
     if (accentMaps[accentType].Has(key))
         Send accentMaps[accentType][key]
     else
-        Send key
+        SendText key    ; plain Send reads ! + ^ # { } as key names and types nothing
 }

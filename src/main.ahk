@@ -40,10 +40,15 @@ TrayInit(APP_NAME, [], ShowSettings, UpdaterCheckAndPrompt)
 ; Delayed background update check so launch is never blocked by network IO.
 SetTimer(() => UpdaterCheckAndPrompt(false), -5000)
 
-; Hotkeys — left or right Alt + letter triggers the accent handler.
+; Hotkeys — left or right Alt + letter triggers the accent handler. A group that is
+; switched off in Settings has no hotkey, so Alt + its letter reaches the program.
+#HotIf accentEnabled["acute"]
 >!e::HandleAccent("acute")
 <!e::HandleAccent("acute")
+#HotIf accentEnabled["umlaut"]
 >!u::HandleAccent("umlaut")
 <!u::HandleAccent("umlaut")
+#HotIf accentEnabled["doubleacute"]
 >!j::HandleAccent("doubleacute")
 <!j::HandleAccent("doubleacute")
+#HotIf

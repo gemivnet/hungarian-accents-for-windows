@@ -17,13 +17,19 @@ ShowSettings(*) {
     cbAcute := settingsGui.Add("Checkbox", "vAcute Checked" (accentEnabled["acute"] ? 1 : 0), "Acute (Alt+E → á é í ó ú)")
     cbUml   := settingsGui.Add("Checkbox", "vUmlaut Checked" (accentEnabled["umlaut"] ? 1 : 0), "Umlaut (Alt+U → ö ü)")
     cbDbl   := settingsGui.Add("Checkbox", "vDoubleAcute Checked" (accentEnabled["doubleacute"] ? 1 : 0), "Double acute (Alt+J → ő ű)")
-    settingsGui.Add("Text", "y+10", "Hotkey changes require restarting the app.")
     saveBtn := settingsGui.Add("Button", "Default w90", "Save")
     closeBtn := settingsGui.Add("Button", "x+10 w90", "Cancel")
     saveBtn.OnEvent("Click", (*) => SettingsSave(settingsGui))
-    closeBtn.OnEvent("Click", (*) => settingsGui.Hide())
-    settingsGui.OnEvent("Close", (*) => settingsGui.Hide())
+    closeBtn.OnEvent("Click", SettingsClose)
+    settingsGui.OnEvent("Close", SettingsClose)
     settingsGui.Show()
+}
+
+; Destroyed, not hidden: a hidden window came back with the ticks that were cancelled.
+SettingsClose(*) {
+    global settingsGui
+    settingsGui.Destroy()
+    settingsGui := ""
 }
 
 SettingsSave(gui) {
@@ -35,7 +41,7 @@ SettingsSave(gui) {
     ConfigWriteBool("Accents", "Acute", accentEnabled["acute"])
     ConfigWriteBool("Accents", "Umlaut", accentEnabled["umlaut"])
     ConfigWriteBool("Accents", "DoubleAcute", accentEnabled["doubleacute"])
-    gui.Hide()
+    SettingsClose()
 }
 
 SettingsLoad() {
